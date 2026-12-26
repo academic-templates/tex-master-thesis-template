@@ -1,22 +1,138 @@
-\begin{chaptercover}{Title}%
+\begin{chaptercover}{Text Elements}%
 {\coverepigraph{``A nice quote."}{\textsc{John Doe}}
-{\large \bigletter{S}{ome} text. \newline \\}}%
-{chapter1}
+{\large \bigletter{T}{his} chapter shows how to format text, how to reference things and how to emphasize content with boxes.}}%
+{text-elements}
 
 
-% this will be displayed at the beginning of the page AFTER the heading page
+% this repeats the objectives saved in the introduction ; to write them here instead, use the chapterobjectives environment
+\objectives{objtext}
+
 \begin{tip}
 \textbf{Approach} \newline \linebreak We address the problem the following way...
 \end{tip}
 
 
-\section{Subsection}
-Some text.
+\section{Formatting} \label{sec:formatting}
+
+\subsection{Emphasis and Markers} \label{subsec:emphasis}
+Text can be put in \textbf{bold}, \textit{italic} or \texttt{typewriter} ; important notions can be emphasized with the \feature{color of the theme}. While drafting, use markers for what remains to be done : \todo, \todo[add a reference] or \toberefined.
+
+\hrulecentered
+
+A horizontal rule can separate paragraphs, like just above. A quote can also be inserted in the text :
+
+\smallepigraph{.6\linewidth}{``Another nice quote."}{\textsc{Jane Doe}}
+
+\subsection{References} \label{subsec:references}
+The type of the referenced element is added automatically, e.g. \Cref{text-elements}, \Cref{sec:boxes}, \Cref{fig:example-diagram}, \Cref{table:example-tools}, \Cref{code:example-python} or \Cref{app:app-a-title-slugified}. Research questions can be recalled too, e.g. \Cref{rq:first} or \Cref{rq:first,rq:second}. Works from the bibliography are cited by their identifiers \cite{manual-identifier,website-identifier}.
+
+\acite{article-identifier} proposed something nice. This beginning of sentence is made from the bibliography only.
+
+Named items, like the parameters \defitem{block_size} and \defitem{max_\%s_length}, are defined once. Afterwards, their names are links to their definitions, e.g. \refitem{block_size}, \refitem{max_\%s_length} or \refitem[the size of a block]{block_size}.
+
+Acronyms are managed automatically, i.e. short (\acrshort{def}), long (\acrlong{def}) or full (\acrfull{def}). Hyperlinks are defined once and used by key, with the text only, e.g. \link{latex}, or with the address in a footnote, e.g. \linknote{pygments}.
+
+\subsection{Icons and Lists} \label{subsec:icons}
+Icons can be used inline : \linux{} \mac{} \win{} \solar{} \all{} \script{} \ukey{} \coin{} \icon{android} \icon{binary-file} \icon{cloud} \icon{go} \icon{note} \icon{powershell} \icon{python} \icon{question} \icon{ruby} \icon{web}. Symbols can be used as the bullets of a list :
+\begin{itemize}[itemsep=0pt]
+  \item[\cmark] something that is supported
+  \item[\xmark] something that is not supported
+  \item[\ok] something that is done
+  \item[\nok] something that is not done
+\end{itemize}
+
+\subsection{Mathematics} \label{subsec:mathematics}
+Formulas can be inline, like $\mathcal{O}(n \log n)$, or numbered, like \Cref{eq:f1} :
+\begin{equation} \label{eq:f1}
+  F_1 = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}
+\end{equation}
+
+
+\section{Boxes} \label{sec:boxes}
+
+\subsection{Alerts} \label{subsec:alerts}
+
+\begin{info}
+\textbf{info} : This provides additional information that is useful for understanding the topic but that is not essential.
+\end{info}
+
+\begin{tip}
+\textbf{tip} : This gives an advice to the reader or explains the approach at the beginning of a chapter.
+\end{tip}
+
+\begin{warning}
+\textbf{warning} : This draws the attention on a limitation, a risk or a common mistake.
+\end{warning}
+
+\begin{standard}
+\textbf{standard} : This refers to a standard, a guideline or a definition from the literature.
+\end{standard}
+
+\subsection{Data Boxes} \label{subsec:data-boxes}
+
+\begin{infobox}
+\textbf{infobox} : This is the basic box, without any icon.
+\end{infobox}
+
+\begin{dashedbox}
+\textbf{dashedbox} : This lists the pros \cmark{} and the cons \xmark{} of something.
+\end{dashedbox}
+
+\begin{solutiondata}{linux}
+\begin{itemize}[itemsep=0pt]
+  \item[\textbf{Name}] solutiondata
+  \item[\textbf{Purpose}] Present a tool or a solution with its logo
+  \item[\textbf{License}] Open source
+\end{itemize}
+\end{solutiondata}
+
+\technique{technique}{This presents a method with its description.}
+
+\begin{framedsubsubsection}{Framed}
+\textbf{framedsubsubsection} : This presents an item with its title in the left column.
+\end{framedsubsubsection}
+
+\subsection{Lists of Items} \label{subsec:lists-of-items}
+
+\colorboxeditems{Parameters by category}{SecondBlue}{
+  \item \refitem{block_size}
+  \item \refitem{max_\%s_length}
+  \item \textcolor{darkorange}{\textbf{colored item}}
+  \item Another item
+  \item A longer item that needs more than a single line in its column
+  \item Last item
+}
+
+\colorboxednumbers[3]{Ranking in three columns}{darktaupe}{
+  \item First (0.41)
+  \item Second (0.23)
+  \item Third (0.17)
+  \item Fourth (0.09)
+  \item Fifth (0.06)
+  \item Sixth (0.04)
+}
+
+\subsection{Examples and Observations} \label{subsec:examples}
+
+\begin{example}
+\textbf{example} : This illustrates a concept with a practical case. It can hold a caption.
+\examplecaption{Example with a caption}
+\end{example}
+
+\begin{observation}[Lessons Learned]
+\textbf{observation} : This emphasizes the results of an experiment, here with another title.
+\end{observation}
+
+\begin{findings}
+\textbf{findings} : This concludes an experiment, e.g. by answering \Cref{rq:first}. Unlike \textbf{example} and \textbf{observation}, it always stays where it is written.
+\end{findings}
 
 
 % this will make a new page
 \begin{summary}
-Things summarized.
+\textbf{Formatting} includes emphasis, references, icons and mathematics.
+
+\textbf{Boxes} are available for alerts, data, examples and observations.
 \end{summary}
 
 

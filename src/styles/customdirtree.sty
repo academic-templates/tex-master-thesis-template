@@ -1,0 +1,147 @@
+% File trees with folder and file icons, based on the syntax of the dirtree package:
+%   \dirtree{%
+%   .1 project.
+%   .2 chapters.
+%   .3 chapter1.tex \DTcomment{first chapter}.
+%   .2 figures/.
+%   .2 main.tex.
+%   }
+% An element is a folder if it contains other elements or if its name ends with a slash (i.e. for an empty folder).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/customdirtree}[2026/12/26 Custom file tree package]
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{styles/customcolors}
+\RequirePackage{styles/dirtree}
+% ------------------------------------------------- Settings -------------------------------------------------
+\definecolor{treefolder}{HTML}{F2B134}
+\definecolor{treefolderback}{HTML}{D08F1A}
+\colorlet{treefile}{gray!75!black}
+\colorlet{treeline}{gray!65}
+% style of the names (folders are also in bold) and of the comments
+\renewcommand*{\DTstyle}{\fontfamily{ubuntusansmono}\small}
+\renewcommand*{\DTstylecomment}{\normalfont\small\itshape\color{gray!60!black}}
+\renewcommand{\DTcomment}[1]{\hskip .7em{\normalfont\color{treeline}\dotfill}\hskip .7em{\DTstylecomment #1}}
+% ------------------------------------------------- Icons ----------------------------------------------------
+% both icons are 1em wide, the lines of the tree starting below their center
+\newcommand{\treefoldericon}{\raisebox{-.13em}{\begin{tikzpicture}[x=1em,y=1em]
+  \useasboundingbox (0,0) rectangle (1,.8);
+  \fill[treefolderback,rounded corners=.07em] (.02,.05) -- (.02,.8) -- (.4,.8) -- (.5,.69) -- (.98,.69) -- (.98,.05) -- cycle;
+  \fill[treefolder,rounded corners=.07em] (.02,0) rectangle (.98,.58);
+\end{tikzpicture}}}
+\newcommand{\treefileicon}{\raisebox{-.16em}{\begin{tikzpicture}[x=1em,y=1em,line width=.055em,line join=round]
+  \useasboundingbox (0,0) rectangle (1,.88);
+  \draw[treefile,fill=white] (.17,.03) -- (.17,.85) -- (.58,.85) -- (.83,.6) -- (.83,.03) -- cycle;
+  \draw[treefile,fill=treefile!25] (.58,.85) -- (.58,.6) -- (.83,.6) -- cycle;
+  \draw[treefile!70] (.31,.44) -- (.69,.44) (.31,.31) -- (.69,.31) (.31,.18) -- (.56,.18);
+\end{tikzpicture}}}
+% ------------------------------------------------- Tree -----------------------------------------------------
+\ExplSyntaxOn
+\seq_new:N \l__tree_levels_seq
+\seq_new:N \l__tree_names_seq
+\seq_new:N \l__tree_split_seq
+\int_new:N \l__tree_level_int
+\bool_new:N \l__tree_more_bool
+\dim_new:N \l__tree_line_dim
+\dim_new:N \l__tree_step_dim
+\dim_new:N \l__tree_rule_dim
+\box_new:N \l__tree_box
+\str_new:N \l__tree_name_str
+\cs_generate_variant:Nn \str_set:Nn { Ne }
+\cs_new_protected:Npn \__tree_read:w .#1~#2.~#3 \q_stop
+  {
+    \seq_put_right:Nn \l__tree_levels_seq {#1}
+    \seq_put_right:Nn \l__tree_names_seq {#2}
+    \tl_if_blank:nF {#3} { \__tree_read:w #3 \q_stop }
+  }
+\cs_new:Npn \__tree_level:n #1 { \int_eval:n { 0 \seq_item:Nn \l__tree_levels_seq {#1} } }
+% check if the line at the given level (#2) goes on after the given element (#1)
+\cs_new_protected:Npn \__tree_more:nn #1#2
+  {
+    \bool_set_false:N \l__tree_more_bool
+    \int_step_inline:nnn { #1 + 1 } { \seq_count:N \l__tree_levels_seq }
+      {
+        \int_compare:nNnF { \__tree_level:n {##1} } > {#2}
+          {
+            \int_compare:nNnT { \__tree_level:n {##1} } = {#2} { \bool_set_true:N \l__tree_more_bool }
+            \prg_break:
+          }
+      }
+    \prg_break_point:
+  }
+% check if the element is a folder: #1 = index, #2 = content
+\prg_new_protected_conditional:Npnn \__tree_if_folder:nn #1#2 { TF }
+  {
+    \seq_set_split:Nnn \l__tree_split_seq { \DTcomment } {#2}
+    \str_set:Ne \l__tree_name_str { \tl_trim_spaces:e { \exp_args:Ne \tl_to_str:n { \seq_item:Nn \l__tree_split_seq {1} } } }
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn { \__tree_level:n { #1 + 1 } } > { \__tree_level:n {#1} } }
+      { \str_if_eq_p:ee { \str_item:Nn \l__tree_name_str { -1 } } { / } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% lines on the left of an element: #1 = index
+\cs_new_protected:Npn \__tree_lines:n #1
+  {
+    \int_step_inline:nnn { 2 } { \l__tree_level_int }
+      {
+        \__tree_more:nn {#1} {##1}
+        \hbox_to_wd:nn { \l__tree_step_dim }
+          {
+            \color{treeline}
+            \skip_horizontal:n { .5em - .5\l__tree_rule_dim }
+            \bool_if:NTF \l__tree_more_bool
+              { \vrule width \l__tree_rule_dim height .7\l__tree_line_dim depth \box_dp:N \l__tree_box }
+              {
+                \int_compare:nNnT {##1} = { \l__tree_level_int }
+                  { \vrule width \l__tree_rule_dim height .7\l__tree_line_dim depth -.25em }
+              }
+            \int_compare:nNnT {##1} = { \l__tree_level_int }
+              {
+                \vrule width \dim_eval:n { \l__tree_step_dim - .65em - .5\l__tree_rule_dim }
+                  height \dim_eval:n { .25em + \l__tree_rule_dim } depth -.25em
+              }
+            \hss
+          }
+      }
+  }
+% an element: #1 = index, #2 = content
+\cs_new_protected:Npn \__tree_element:nn #1#2
+  {
+    \int_set:Nn \l__tree_level_int { \__tree_level:n {#1} }
+    \vbox_set_top:Nn \l__tree_box
+      {
+        \hsize = \dim_eval:n { \linewidth - \l__tree_step_dim * ( \l__tree_level_int - 1 ) - 1.4em } \scan_stop:
+        \linewidth = \hsize
+        \raggedright \parindent = 0pt \parskip = 0pt \baselineskip = \l__tree_line_dim
+        \leavevmode \vrule width 0pt height .7\l__tree_line_dim depth .3\l__tree_line_dim
+        \__tree_if_folder:nnTF {#1} {#2} { { \DTstyle { \bfseries \color{FirstBlue} #2 } } } { { \DTstyle {#2} } }
+        \unskip \vrule width 0pt depth .3\l__tree_line_dim
+        \par
+      }
+    \noindent
+    \hbox:n
+      {
+        \__tree_lines:n {#1}
+        \hbox_to_wd:nn { 1.4em } { \__tree_if_folder:nnTF {#1} {#2} { \treefoldericon } { \treefileicon } \hss }
+        \box_use:N \l__tree_box
+      }
+    \par
+  }
+\RenewDocumentCommand{\dirtree}{ +m }
+  {
+    \par \addvspace { \medskipamount }
+    \group_begin:
+      \seq_clear:N \l__tree_levels_seq
+      \seq_clear:N \l__tree_names_seq
+      \__tree_read:w #1 \q_stop
+      \dim_set:Nn \l__tree_line_dim { 1.4em }
+      \dim_set:Nn \l__tree_step_dim { 1.6em }
+      \dim_set:Nn \l__tree_rule_dim { .6pt }
+      % avoid splitting a tree over two pages, unless it is long
+      \Needspace { \int_min:nn { 25 } { \seq_count:N \l__tree_names_seq } \l__tree_line_dim }
+      \parskip = 0pt \lineskip = 0pt \lineskiplimit = \maxdimen
+      \seq_map_indexed_function:NN \l__tree_names_seq \__tree_element:nn
+    \group_end:
+    \addvspace { \medskipamount }
+  }
+\ExplSyntaxOff

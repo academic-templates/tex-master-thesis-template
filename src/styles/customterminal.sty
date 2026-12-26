@@ -1,0 +1,210 @@
+% Terminal environment that looks like the default terminal of Ubuntu (24.04 LTS), that is, GNOME Terminal with the
+%  Yaru theme. All the dimensions are expressed in pixels of the original window (\terminalpx), so that they scale with
+%  the font size.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/customterminal}[2026/12/26 Ubuntu-like terminal package]
+\RequirePackage{ifthen}
+\RequirePackage{listings}
+\RequirePackage{newunicodechar}
+\RequirePackage{pmboxdraw}
+\RequirePackage{tcolorbox}
+\RequirePackage{tikz}
+\tcbuselibrary{skins,xparse,listings,breakable}
+% ------------------------------------------------- Settings -------------------------------------------------
+% redefine the following commands for customizing the prompt and the title of the window
+\newcommand{\terminaluser}{user}
+\newcommand{\terminalhost}{host}
+\newcommand{\terminalpath}{\textasciitilde}
+\newcommand{\terminaltitle}{\terminaluser @\terminalhost: \terminalpath}
+% font size of the text, in points ; the size of the window decorations depends on it
+\newcommand{\terminalfontsize}{9}
+% ------------------------------------------------- Fonts ----------------------------------------------------
+\pdfmapline{=ubsmr8t UbuntuSansMonoderivativeTerminal-Regular <styles/fonts/terminal.enc <styles/fonts/UbuntuSansMono-R.ttf}
+\pdfmapline{=ubsmb8t UbuntuSansMonoderivativeTerminal-Bold <styles/fonts/terminal.enc <styles/fonts/UbuntuSansMono-B.ttf}
+\pdfmapline{=ubsb8t UbuntuSansderivativeTerminal-Bold <styles/fonts/terminal.enc <styles/fonts/UbuntuSans-B.ttf}
+\DeclareFontFamily{T1}{ubuntusansmono}{\hyphenchar\font=-1}
+\DeclareFontShape{T1}{ubuntusansmono}{m}{n}{<-> styles/fonts/ubsmr8t}{}
+\DeclareFontShape{T1}{ubuntusansmono}{b}{n}{<-> styles/fonts/ubsmb8t}{}
+\DeclareFontShape{T1}{ubuntusansmono}{bx}{n}{<-> styles/fonts/ubsmb8t}{}
+\DeclareFontFamily{T1}{ubuntusans}{}
+\DeclareFontShape{T1}{ubuntusans}{b}{n}{<-> styles/fonts/ubsb8t}{}
+% the original font size is 13pt at 96dpi, that is, 17.333 pixels ; a character is .56em wide and a line is 22 pixels high
+\newlength{\terminalpx}
+\newcommand{\terminalfont}{%
+  \setlength{\terminalpx}{\dimexpr\terminalfontsize pt*1000/17333\relax}%
+  \renewcommand{\ttdefault}{ubuntusansmono}%
+  \fontsize{\terminalfontsize}{22\terminalpx}\fontencoding{T1}\fontfamily{ubuntusansmono}\fontseries{m}\fontshape{n}\selectfont}
+% ------------------------------------------------- Colors ---------------------------------------------------
+% palette of the terminal
+\definecolor{terminalred}{HTML}{C01C28}
+\definecolor{terminalgreen}{HTML}{26A269}
+\definecolor{terminalyellow}{HTML}{A2734C}
+\definecolor{terminalblue}{HTML}{12488B}
+\definecolor{terminalmagenta}{HTML}{A347BA}
+\definecolor{terminalcyan}{HTML}{2AA1B3}
+\ifthenelse{\equal{\printversion}{true}}{% light variant, for saving ink
+  \definecolor{terminalback}{HTML}{FFFFFF}
+  \definecolor{terminaltext}{HTML}{171421}
+  \definecolor{terminalheader}{HTML}{EBEBEB}
+  \definecolor{terminalborder}{HTML}{BDBDBD}
+  \definecolor{terminalbutton}{HTML}{DADADA}
+  \definecolor{terminalicon}{HTML}{3D3D3D}
+  \colorlet{terminalsnipped}{gray}
+  \colorlet{terminaldebug}{gray}
+  \colorlet{terminalinfo}{terminalcyan}
+  \colorlet{terminalsuccess}{terminalgreen}
+  \colorlet{terminalwarning}{terminalyellow}
+  \colorlet{terminalerror}{terminalred}
+}{% dark variant, i.e. the default one
+  \definecolor{terminalback}{HTML}{300A24}
+  \definecolor{terminaltext}{HTML}{FFFFFF}
+  \definecolor{terminalheader}{HTML}{222222}
+  \definecolor{terminalborder}{HTML}{181818}
+  \definecolor{terminalbutton}{HTML}{373737}
+  \definecolor{terminalicon}{HTML}{F7F7F7}
+  \definecolor{terminalsnipped}{HTML}{A08A99}
+  \definecolor{terminaldebug}{HTML}{D0CFCC}
+  \definecolor{terminalinfo}{HTML}{33C7DE}
+  \definecolor{terminalsuccess}{HTML}{33DA7A}
+  \definecolor{terminalwarning}{HTML}{E9AD0C}
+  \definecolor{terminalerror}{HTML}{F66151}
+}
+% ------------------------------------------------- Window ---------------------------------------------------
+% the icons are drawn on a grid of 16x16 pixels, centered on the button
+\tikzset{
+  terminalicon/.style={x=\terminalpx,y=-\terminalpx,shift={(-8,-8)},line width=\terminalpx,color=terminalicon},
+  terminalbutton/.style={x=\terminalpx,y=\terminalpx,fill=terminalbutton,draw=terminalborder,line width=\terminalpx,rounded corners=6\terminalpx}
+}
+\newcommand{\terminaldecorations}{%
+  % buttons of the application: new tab on the left, search and menu on the right
+  \foreach \a/\x in {west/24,east/-193,east/-151}
+    \path[terminalbutton] ([shift={(\x\terminalpx-17.5\terminalpx,-17\terminalpx)}]title.\a) rectangle ++(35,34);
+  % buttons of the window: minimize, maximize and close
+  \foreach \x in {-103,-63,-23}
+    \fill[terminalbutton,draw=none] ([xshift=\x\terminalpx]title.east) circle[radius=11.67\terminalpx];
+  \begin{scope}[shift={([xshift=24\terminalpx]title.west)}]\begin{scope}[terminalicon]
+    \draw (1,13.5) -- (2.5,13.5) [rounded corners=2\terminalpx] -- (2.5,3.5) -- (13.5,3.5) [sharp corners] -- (13.5,13.5) -- (15,13.5);
+    \draw (8.5,7) -- (8.5,12) (6,9.5) -- (11,9.5);
+  \end{scope}\end{scope}
+  \begin{scope}[shift={([xshift=-193\terminalpx]title.east)}]\begin{scope}[terminalicon]
+    \draw (7,7) circle[radius=5.5]; \draw[line width=1.5\terminalpx] (10.8,10.8) -- (14.1,14.1);
+  \end{scope}\end{scope}
+  \begin{scope}[shift={([xshift=-151\terminalpx]title.east)}]\begin{scope}[terminalicon]
+    \draw (3,3.5) -- (13,3.5) (3,7.5) -- (13,7.5) (3,11.5) -- (13,11.5);
+  \end{scope}\end{scope}
+  \begin{scope}[shift={([xshift=-103\terminalpx]title.east)}]\begin{scope}[terminalicon]
+    \draw (4,10.5) -- (12,10.5);
+  \end{scope}\end{scope}
+  \begin{scope}[shift={([xshift=-63\terminalpx]title.east)}]\begin{scope}[terminalicon]
+    \draw (4.5,4.5) rectangle (11.5,11.5);
+  \end{scope}\end{scope}
+  \begin{scope}[shift={([xshift=-23\terminalpx]title.east)}]\begin{scope}[terminalicon]
+    \draw[line width=1.25\terminalpx] (4.35,4.35) -- (11.65,11.65) (4.35,11.65) -- (11.65,4.35);
+  \end{scope}\end{scope}
+}
+\lstdefinestyle{terminal}{
+  style=tcblatex,
+  language=,
+  basicstyle=\terminalfont\color{terminaltext},
+  columns=fixed,
+  basewidth=.56em,
+  keepspaces=true,
+  showspaces=false,
+  showstringspaces=false,
+  tabsize=8,
+  breaklines=true,
+  breakatwhitespace=false,
+  breakindent=0pt,
+  breakautoindent=false,
+  aboveskip=0pt,
+  belowskip=0pt,
+  % characters that listings would take from another font, then the ones for drawing trees
+  literate={-}{{\char45}}1 {*}{{\char42}}1 {'}{{\char39}}1 {_}{{\char95}}1
+    {└}{{\treeline{-.29em}{.225em}}}1 {├}{{\treeline{.29em}{.225em}}}1 {│}{{\treeline{.29em}{.56em}}}1 {─}{{\treehline}}1
+    {━}{{\textcolor{terminalsuccess}{\treehline}}}1,
+  escapeinside=``
+}
+\tcbset{
+  fontsize/.code={\renewcommand{\terminalfontsize}{#1}},
+  terminal window/.style={
+    enhanced,
+    center,
+    width=.95\linewidth,
+    code={\setlength{\terminalpx}{\dimexpr\terminalfontsize pt*1000/17333\relax}},
+    before skip=12pt,
+    after skip=14pt,
+    arc=12\terminalpx,
+    outer arc=12\terminalpx,
+    sharp corners=south,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=\terminalpx,
+    right=\terminalpx,
+    top=3\terminalpx,
+    bottom=\terminalpx,
+    frame hidden,
+    borderline={.5\terminalpx}{0pt}{terminalborder},
+    colback=terminalback,
+    colupper=terminaltext,
+    colbacktitle=terminalheader,
+    coltitle=terminalicon,
+    fonttitle=\terminalfont\fontsize{\dimexpr\terminalfontsize pt*11/13\relax}{\terminalfontsize pt}\fontfamily{ubuntusans}\fontseries{b}\selectfont,
+    halign title=center,
+    toptitle=0pt,
+    bottomtitle=0pt,
+    titlerule=\terminalpx,
+    titlerule style=terminalborder,
+    before title={\frenchspacing\vrule width 0pt height 28.5\terminalpx depth 17.5\terminalpx}, % header of 46 pixels
+    title={\terminaltitle},
+    overlay unbroken and first={\terminaldecorations},
+    drop fuzzy shadow,
+  }
+}
+% NB: any tcolorbox option can be given, e.g. \begin{terminal}[width=.8\linewidth,title={root@host: /etc}], as well as the
+%     font size in points, e.g. \begin{terminal}[fontsize=7] ; the options are applied twice as everything depends on it
+\newtcblisting{terminal}[1][]{#1,terminal window,listing only,listing options={style=terminal},#1}
+% terminal showing a file, e.g. a script from the folder "code" ; its name is the title and it can span several pages
+%  arg1 (optional): options, see above ; arg2: file
+\newtcbinputlisting{\terminalfile}[2][]{%
+  #1,terminal window,breakable,listing only,listing file={#2},title={\detokenize{#2}},%
+  listing options={style=terminal,escapeinside={},language=bash,keywordstyle={},stringstyle={},commentstyle=\color{terminalsnipped}},#1}
+% ------------------------------------------------- Content --------------------------------------------------
+% the following commands are for use in a terminal, between back quotes
+%  prompts of a normal user and of the superuser (which is not colored by default in Ubuntu), e.g. `\NU{ls -l}`
+\newcommand{\NU}[1]{{\bfseries\textcolor{terminalgreen}{\terminaluser @\terminalhost}}:{\bfseries\textcolor{terminalblue}{\terminalpath}}\$ #1}
+\newcommand{\SU}[1]{root@\terminalhost:\terminalpath\# #1}
+% colors of the ls and tree commands for folders and for executable files
+\newcommand{\Folder}[1]{\textcolor{terminalblue}{\bfseries #1}}
+\newcommand{\Executable}[1]{\textcolor{terminalgreen}{\bfseries #1}}
+% markers
+\newcommand{\Snipped}[1][terminalsnipped]{\textcolor{#1}{<{<}snipped{>}>}}
+\newcommand{\Timing}[1]{\textcolor{terminalsuccess}{#1}}
+\newcommand{\Warning}[1]{\textcolor{terminalwarning}{#1}}
+% progress bar, 36 characters wide ; it becomes green once complete
+%  arg1 (optional): percentage ; arg2: text ; arg3: elapsed time ; arg4: remaining time
+%  e.g. `\progressbar{300/300 samples}{0:00:01}{0:00:00}` or `\progressbar[40]{120/300 samples}{0:00:01}{0:00:02}`
+\newcommand{\progressbar}[4][100]{%
+  \textcolor{terminalmagenta}{\ifnum#1<100 ~\fi\ifnum#1<10 ~\fi#1\%}~%
+  \textcolor{\ifnum#1<100 terminalerror\else terminalsuccess\fi}{\vrule width \dimexpr20.16em*#1/100\relax height .35em depth -.21em}%
+  \textcolor{terminalsnipped!50!terminalback}{\vrule width \dimexpr20.16em-20.16em*#1/100\relax height .35em depth -.21em}~%
+  \textcolor{terminalsuccess}{#2}~\terminalbullet~\textcolor{terminalwarning}{#3}~\terminalbullet~\textcolor{terminalinfo}{#4}}
+\newcommand{\terminalbullet}{\hbox to .56em{\hss\raisebox{.11em}{\tikz\fill (0,0) circle[radius=.12em];}\hss}}
+% log levels ; the starred version is padded so that the messages are aligned, e.g. `\INFO*`
+\newcommand{\loglevel}[3]{\textcolor{#1}{\bfseries [#2#3]}}
+\NewDocumentCommand{\DEBUG}{s}{\loglevel{terminaldebug}{DEBUG}{\IfBooleanT{#1}{~~~}}}
+\NewDocumentCommand{\INFO}{s}{\loglevel{terminalinfo}{INFO}{\IfBooleanT{#1}{~~~~}}}
+\NewDocumentCommand{\SUCCESS}{s}{\loglevel{terminalsuccess}{SUCCESS}{\IfBooleanT{#1}{~}}}
+\NewDocumentCommand{\WARNING}{s}{\loglevel{terminalwarning}{WARNING}{\IfBooleanT{#1}{~}}}
+\NewDocumentCommand{\FAILURE}{s}{\loglevel{terminalerror}{FAILURE}{\IfBooleanT{#1}{~}}}
+\NewDocumentCommand{\ERROR}{s}{\loglevel{terminalerror}{ERROR}{\IfBooleanT{#1}{~~~}}}
+\NewDocumentCommand{\CRITICAL}{s}{\loglevel{terminalred}{CRITICAL}{}}
+% characters for drawing trees, e.g. the output of the tree command ; they are 1 character wide and as high as a line, so
+%  that they are joined (1px = .0577em ; the middle of a line is 6px above its baseline)
+\newcommand{\treehline}{\leavevmode\hbox to .56em{\vrule width .56em height .4em depth -.29em}}
+\newcommand{\treeline}[2]{\leavevmode\hbox to .56em{\smash{\rlap{\hskip.225em\vrule width .11em height .98em depth #1}}\hskip#2\vrule width \dimexpr.56em-#2\relax height .4em depth -.29em}}
+\newunicodechar{└}{\treeline{-.29em}{.225em}}
+\newunicodechar{├}{\treeline{.29em}{.225em}}
+\newunicodechar{│}{\treeline{.29em}{.56em}}
+\newunicodechar{─}{\treehline}
+\newunicodechar{━}{\treehline}
+\lstset{literate={└}{{\treeline{-.29em}{.225em}}}1 {├}{{\treeline{.29em}{.225em}}}1 {│}{{\treeline{.29em}{.56em}}}1 {─}{{\treehline}}1}

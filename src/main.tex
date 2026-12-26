@@ -24,6 +24,8 @@
 \checkandfixthelayout
 % custom packages (contain all required usepackage's)
 \usepackage{styles/thesis}
+% language of the translated abstract (see parts/abstract-translated.tex)
+\babelprovide[import]{french}
 % ****************************** REMOVE BEFORE SUBMISSION - START ******************************
 %\usepackage{draftwatermark}
 %\SetWatermarkText{DRAFT}
@@ -41,7 +43,11 @@
   % content starts here
   \include{parts/abstract}
   \insertblankpage
+  \include{parts/abstract-translated}
+  \insertblankpage
   \include{parts/foreword}
+  \insertblankpage
+  \include{parts/dedication}
   \insertblankpage
   \include{parts/acknowledgements}
   \insertblankpage
@@ -51,20 +57,24 @@
   \include{parts/acronyms}
   \insertblankpage
   \listoffigures \addcontentsline{toc}{chapter}{\textbf{\listfigurename}}
+  \insertblankpage
+  \listoftables \addcontentsline{toc}{chapter}{\textbf{\listtablename}}
+  \insertblankpage
+  \lstlistoflistings \addcontentsline{toc}{chapter}{\textbf{\lstlistlistingname}}
   % for the rest, page numbering is arabic
   \mainmatter
   \include{chapters/introduction}
 %  \insertblankpage
   \include{chapters/chapter1}
+  \include{chapters/chapter2}
   \include{chapters/conclusion}
   \setcounter{chapter}{0}
   \addtocontents{toc}{\protect\setcounter{tocdepth}{0}} % for other parts (i.e. appendices), do not count sections, subsections, ...
   \addtocontents{ptc}{\protect\setcounter{tocdepth}{2}} % but for appendices' toc's, keep depth to 2
 %  \include{parts/glossary}
-  \addtocontents{toc}{\protect\newpage}
+%  \addtocontents{toc}{\protect\newpage} % uncomment this line to put the appendices on a new page in the table of contents
   \include{parts/references}
 %  \include{parts/index}
-  \def\xshiftfactor{.53} % scaling factor for positioning chapter number label (set to .525 for numbered chapters)
   \appendix
   \specialinclude{appendices/template}{Title}{app:app-a-title-slugified}
 %  \insertblankpage

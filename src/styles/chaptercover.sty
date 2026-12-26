@@ -1,6 +1,6 @@
 % IMPORTANT NOTE: this style file is made for working with memoir class
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{styles/chaptercover}[2016/06/25 Custom chapter cover page package]
+\ProvidesPackage{styles/chaptercover}[2026/04/15 Custom chapter cover page package]
 \RequirePackage{styles/mtcpatchmem}
 \RequirePackage{tikz}
 %\RequirePackage{kpfonts} % display chapter names in small caps
@@ -9,11 +9,8 @@
 \RequirePackage{multicol}
 % Tikz library imports
 \usetikzlibrary{backgrounds,calc,positioning}
-% define UCL colors
-\definecolor{FirstBlue}{cmyk}{1.00,0.68,0.00,0.54}
-\definecolor{SecondBlue}{cmyk}{0.70,0.30,0.00,0.00}
-% define a scale factor for positioning the chapter number
-\def\xshiftfactor{.525}
+\RequirePackage{adjustbox}
+\RequirePackage{styles/customcolors}
 % define tikz settings for drawing chapter headers
 \tikzset{ % these settings define the blue chapter heading label
   chapterlabel/.style={draw,%
@@ -21,7 +18,7 @@
   draw=none,%
   rounded corners=23pt,%
   inner sep=11pt,%
-  minimum width=9.6cm,%
+  minimum width=9.8cm,%
   minimum height=1.6cm,%
   anchor=east,%
   xshift=.92\paperwidth,%
@@ -33,7 +30,7 @@
   draw=none,%
   rounded corners=23pt,%
   inner sep=11pt,%
-  minimum width=7.6cm,%
+  minimum width=7.8cm,%
   minimum height=1.6cm,%
   align=center,%
   anchor=east,%
@@ -44,8 +41,8 @@
   chapternumber/.style={draw,%
   draw=none,%
   align=center,%
-  anchor=east,%
-  xshift=\xshiftfactor\paperwidth,%
+  anchor=center,%
+  inner sep=0pt,%
   fill=none},
 }
 % redefine chapter title format
@@ -69,9 +66,9 @@
         \begin{tikzpicture}[remember picture, overlay]
           \draw[fill=SecondBlue,draw=none] (1.25,0) rectangle (\paperwidth-1.25cm, 3cm);
           \node[chapterlabel]{};
-          \node[chapterheader]{\color{white}#1};
-          \draw[fill=white,draw=none] (10.5,0) circle (0.7cm);
-          \node[chapternumber]{\color{FirstBlue}\thechapter};
+          \node[chapterheader]{\color{white}\adjustbox{max width=6.6cm}{#1}}; % long titles are shrunk
+          \draw[fill=white,draw=none] (10.3,0) circle (0.7cm);
+          \node[chapternumber] at (10.3,0) {\color{FirstBlue}\thechapter};
         \end{tikzpicture}
       };
     \end{tikzpicture}

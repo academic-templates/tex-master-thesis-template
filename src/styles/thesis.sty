@@ -6,6 +6,8 @@
 \let\subfloat\undefined
 %%
 \ProvidesPackage{styles/thesis}[2016/06/25 Miscellaneous package]
+% must be loaded early ; TeX only has 16 output streams and the lists, glossaries, index, ... need more
+\RequirePackage{morewrites}
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage{graphicx}
@@ -14,8 +16,10 @@
 \RequirePackage[table]{xcolor}
 \RequirePackage{float}
 \RequirePackage[english]{babel}
+\RequirePackage{csquotes}
 \RequirePackage{url}
 \RequirePackage{amsmath}
+\RequirePackage{amsfonts} % for \mathbb
 \RequirePackage{makeidx}
 \RequirePackage{pdfpages} % for \includepdf
 \RequirePackage{enumitem}
@@ -25,36 +29,60 @@
 \RequirePackage{listings}
 \RequirePackage{environ}
 \RequirePackage{refcount}
+\RequirePackage{xspace}
 % custom packages -- WARNING: import order matters !!!
-\RequirePackage{styles/dirtree}
+\RequirePackage{styles/customcolors}
+\RequirePackage{styles/customicons}
+\RequirePackage{styles/customdirtree}
 \RequirePackage{styles/chaptercover}
 \RequirePackage[hidelinks]{hyperref} % must appear before minitoc (imported in styles/customtoc)
-\RequirePackage[acronym,nopostdot,nonumberlist,toc]{glossaries} % NB: glossaries must be loaded after hyperref
-\RequirePackage{styles/customcolors}
+\RequirePackage[nameinlink]{cleveref} % must be loaded after hyperref
+\RequirePackage[acronym,nopostdot,nonumberlist,shortcuts,toc]{glossaries} % NB: glossaries must be loaded after hyperref
 \RequirePackage{styles/customtable}
 \RequirePackage{styles/customtoc}
 \RequirePackage{styles/customepigraph}
 \RequirePackage{styles/customboxes}
 \RequirePackage{styles/customcode}
+\crefname{listing}{Listing}{Listings}
+\Crefname{listing}{Listing}{Listings}
+% names for \autoref, consistent with \Cref
+\addto\extrasenglish{%
+  \renewcommand{\chapterautorefname}{Chapter}%
+  \renewcommand{\sectionautorefname}{Section}%
+  \renewcommand{\subsectionautorefname}{Section}%
+  \renewcommand{\subsubsectionautorefname}{Section}}
+\newcommand{\listingautorefname}{Listing}
 % bibliography settings
 \RequirePackage[
   backend=bibtex,
   style=numeric-comp,
   sorting=none,
+  sortcites=true,
+  maxcitenames=2,
   block=none,
   indexing=false,
   citereset=none,
   url=true
 ]{biblatex}
 \addbibresource{parts/bibliography.bib}
-% image settings
-\graphicspath{{figures/},{figures/srs/},{figures/sdd/},{./icons/}}
-\DeclareGraphicsExtensions{.jpg,.jpeg,.gif,.png,.pdf}
+\DeclareFieldFormat{plaintitle}{#1}
+% citation at the beginning of a sentence, e.g. "In 2011, Doe et al. [2]" ; the year and the authors come from the bibliography
+%  but they can be overridden: \acite{key}[year][authors]
+\NewDocumentCommand{\acite}{m O{} O{}}{%
+  In \ifblank{#2}{\citefield{#1}{year}}{#2}, \ifblank{#3}{\citeauthor{#1}}{#3}~\cite{#1}}
+% row of a vtimeline from a bibliography entry ; each part can be overridden: \timelinecite{key}[title][year][authors]
+%  the starred version hides the year, i.e. when it is the same as the previous row
+\NewDocumentCommand{\timelinecite}{s m O{} O{} O{}}{%
+  \IfBooleanF{#1}{\ifblank{#4}{\citefield{#2}{year}}{#4}} & \ifblank{#3}{\citefield{#2}[plaintitle]{title}}{#3} \cite{#2} & \ifblank{#5}{\citeauthor{#2}}{#5} \\}
+% sources in a table, in gray: a citation or something new, i.e. introduced by the thesis
+\newcommand{\gcite}[1]{{\color{gray}\cite{#1}}}
+\newcommand{\new}{{\color{gray}New}}
 % other settings
 \setboolean{@twoside}{false}
 \setlength{\parindent}{0 pt}
 \feetatbottom % note: this has no effect when \flushbottom is active
 \setcounter{biburllcpenalty}{9000}
+\setlength{\emergencystretch}{3em} % avoid words sticking out in the margin
 % customize paragraph indentation and space
 \setlength{\parindent}{0pt}
 \nonzeroparskip
@@ -103,22 +131,116 @@
     \endgroup
   }
 }
-% define some mini-pictures
-\newcommand{\linux}[0]{\includegraphics[height=10pt,natwidth=178,natheight=197]{linux}}
-\newcommand{\mac}[0]{\includegraphics[height=10pt,natwidth=19,natheight=20]{mac}}
-\newcommand{\win}[0]{\includegraphics[height=10pt,natwidth=21,natheight=20]{windows}}
-\newcommand{\all}[0]{\includegraphics[height=10pt,natwidth=23,natheight=20]{cross-platform}}
-\newcommand{\solar}[0]{\includegraphics[height=10pt,natwidth=20,natheight=20]{solaris}}
-\newcommand{\script}[0]{\includegraphics[height=10pt,natwidth=20,natheight=20]{script}}
-\newcommand{\ukey}[0]{\includegraphics[height=10pt,natwidth=20,natheight=20]{portable}}
-\newcommand{\coin}[0]{\includegraphics[height=8pt,natwidth=20,natheight=20]{dollar}}
+% TODO marker, in red ; use \todo for the marker alone or \todo[some note] to add a note
+\NewDocumentCommand{\todo}{o}{%
+  \textcolor{red}{\textbf{TODO\IfValueT{#1}{: #1}}}\xspace}
+\pdfstringdefDisableCommands{\def\todo{TODO }}
+% other marker for drafting
+\newcommand{\toberefined}{\textcolor{red}{\textbf{TO BE REFINED}}\xspace}
+% emphasis with the color of the theme
+\newcommand{\feature}[1]{\textcolor{SecondBlue}{\bfseries #1}}
+% research questions, numbered and referenced as RQ1, RQ2, ...
+%   \begin{researchquestions}
+%     \question{rq:first} What is the first question ?
+%   \end{researchquestions}
+%  then use \Cref{rq:first} for a clickable reference
+\newcounter{RQcounter}
+\makeatletter
+\renewcommand{\p@RQcounter}{RQ}
+\makeatother
+\crefformat{RQcounter}{#2#1#3}
+\Crefformat{RQcounter}{#2#1#3}
+\crefmultiformat{RQcounter}{#2#1#3}{ and~#2#1#3}{, #2#1#3}{ and~#2#1#3}
+\Crefmultiformat{RQcounter}{#2#1#3}{ and~#2#1#3}{, #2#1#3}{ and~#2#1#3}
+\crefrangeformat{RQcounter}{#3#1#4 to~#5#2#6}
+\Crefrangeformat{RQcounter}{#3#1#4 to~#5#2#6}
+\newcommand{\researchquestion}[1]{\refstepcounter{RQcounter}\textbf{RQ\theRQcounter}\label{#1}}
+\newenvironment{researchquestions}
+  {\newcommand{\question}[1]{\item[\researchquestion{##1}]}%
+   \begin{itemize}[leftmargin=1.8cm,labelwidth=1cm,labelsep=.4cm,align=left,itemsep=.2cm]}
+  {\end{itemize}}
+% named items (e.g. features, functions, parameters) that are defined once, then referenced by name with a clickable link
+%   \defitem{some_name}        defines the item ; underscores do not need to be escaped and allow line breaks (but use \%)
+%   \refitem{some_name}        displays the name with a link to its definition
+%   \refitem[text]{some_name}  displays another text
+\ExplSyntaxOn
+\tl_new:N \l__items_name_tl
+\tl_new:N \l__items_label_tl
+\cs_new_protected:Npn \__items_parse:n #1
+  {
+    \tl_set:Ne \l__items_name_tl { \tl_to_str:n {#1} }
+    \tl_replace_all:Nee \l__items_name_tl { \c_backslash_str \c_percent_str } { \c_percent_str }
+    \tl_set_eq:NN \l__items_label_tl \l__items_name_tl
+    \tl_replace_all:Nen \l__items_label_tl { \c_percent_str } { p }
+    \tl_replace_all:Nen \l__items_name_tl { \c_underscore_str } { \textunderscore \allowbreak }
+  }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nee, Nen }
+\NewDocumentCommand{\defitem}{m}
+  {
+    \group_begin:
+      \__items_parse:n {#1}
+      \leavevmode \phantomsection
+      \exp_args:Ne \label { item: \l__items_label_tl }
+      \textbf { \l__items_name_tl }
+    \group_end:
+  }
+\NewDocumentCommand{\refitem}{o m}
+  {
+    \group_begin:
+      \__items_parse:n {#2}
+      \exp_last_unbraced:Ne \hyperref { [ item: \l__items_label_tl ] }
+        { \textbf { \IfValueTF {#1} {#1} { \l__items_name_tl } } }
+    \group_end:
+  }
+\ExplSyntaxOff
+% environment for saving a content under a name, in order to display it at multiple places afterwards
+%  (e.g. objectives in the introduction, repeated at the beginning of the related chapters)
+%   \begin{savedenv}[name] ... \end{savedenv}  saves the content WITHOUT displaying it
+%   \printsaved{name1,name2,...}               displays saved contents
+%   \printallsaved                             displays all the saved contents
+%  NB: labels are set only the first time that a content is displayed
+%  NB: verbatim content (e.g. the code environment) cannot be saved
+\makeatletter
+\let\savedenv@all\@empty
+\NewEnviron{savedenv}[1][default]{%
+  \ifcsname savedenv@body@#1\endcsname
+    \PackageWarning{styles/thesis}{Saved environment `#1' redefined}%
+  \else
+    \ifx\savedenv@all\@empty \gdef\savedenv@all{#1}\else \g@addto@macro\savedenv@all{,#1}\fi
+  \fi
+  \expandafter\global\expandafter\let\csname savedenv@body@#1\endcsname\BODY
+}
+\newcommand{\printsaved}[1]{%
+  \begingroup
+  \edef\savedenv@list{\zap@space#1 \@empty}%
+  \@for\savedenv@name:=\savedenv@list\do{%
+    \ifcsname savedenv@body@\savedenv@name\endcsname
+      \begingroup
+      \ifcsname savedenv@printed@\savedenv@name\endcsname
+        \let\label\@gobble
+        \let\ltx@label\@gobble % for amsmath environments
+      \fi
+      \expandafter\gdef\csname savedenv@printed@\savedenv@name\endcsname{}%
+      \csname savedenv@body@\savedenv@name\endcsname\par
+      \endgroup
+    \else
+      \PackageError{styles/thesis}{Saved environment `\savedenv@name' undefined}%
+        {Use \string\begin{savedenv}[\savedenv@name] ... \string\end{savedenv} before \string\printsaved.}%
+    \fi}%
+  \endgroup
+}
+\newcommand{\printallsaved}{\expandafter\printsaved\expandafter{\savedenv@all}}
+\makeatother
+% shortcut for a centered figure
+%  arg1: width ; arg2: filename (without extension), also used as the label: \Cref{fig:[filename]} ; arg3: caption
+\newcommand{\newfigure}[3]{\begin{figure}[H]\centering\includegraphics[width=#1]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+% centered horizontal rule, for separating paragraphs
+\newcommand{\hrulecentered}{\begin{center}\vspace{-.5cm}\rule{.5\linewidth}{.4pt}\end{center}\vspace{-.5cm}}
 % listings package settings
 \lstset{
   basicstyle=\ttfamily\footnotesize,
   mathescape=false,
   escapeinside={(*}{*)}
 }
-% dirtree settings
-\renewcommand*\DTstyle{\normalfont\textcolor{FirstBlue}}
 % command for generating the blank pages for the printed version
 \newcommand{\insertblankpage}{\ifthenelse{\equal{\printversion}{true}}{\blankpage}{}}

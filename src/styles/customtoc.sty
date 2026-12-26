@@ -1,6 +1,6 @@
 % IMPORTANT NOTE: this style file is made for working with memoir class
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{styles/customtoc}[2016/06/25 Custom ToC package]
+\ProvidesPackage{styles/customtoc}[2026/04/15 Custom ToC package]
 \RequirePackage{blindtext}
 \RequirePackage{etoolbox}
 \RequirePackage{titlesec}
@@ -62,6 +62,32 @@
   \thispagestyle{chapter}
   \afterloftitle
   \@starttoc{lof}
+  \endgroup
+}
+% reformat lot
+\renewcommand{\listoftables}{
+  \renewcommand\listtablename{List of Tables}
+  \addtocontents{lot}{\vspace{-80pt}}
+  \chapter*{\listtablename}
+  \begingroup
+  \renewcommand{\color}[1]{}
+  \lotheadstart
+  \lotmark
+  \thispagestyle{chapter}
+  \afterlottitle
+  \@starttoc{lot}
+  \endgroup
+}
+% finetune format for lol
+\g@addto@macro\insertchapterspace
+  {\addtocontents{lol}{\protect\addvspace{10pt}}}
+\renewcommand\lstlistoflistings{%
+  \renewcommand\lstlistlistingname{List of Listings}
+  \addtocontents{lol}{\vspace{10pt}}
+  \chapter*{\lstlistlistingname}
+  \begingroup
+  \thispagestyle{chapter}
+  \@starttoc{lol}
   \endgroup
 }
 \makeatother

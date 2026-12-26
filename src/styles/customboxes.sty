@@ -1,16 +1,19 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{styles/customboxes}[2016/06/25 Custom ToC package]
+\ProvidesPackage{styles/customboxes}[2026/12/26 Custom boxes package]
 \RequirePackage{tikz}
 \RequirePackage[framemethod=tikz]{mdframed}
 \RequirePackage{tabu}
 \RequirePackage{needspace}
+\RequirePackage{multicol}
+\RequirePackage{enumitem}
+\RequirePackage{tcolorbox}
 % Tikz library imports
 \usetikzlibrary{shadows}
 % framed subsubsection
 \newenvironment{framedsubsubsection}[1]{\tabulinesep=2mm \Needspace*{2cm} \begin{longtabu}%
   {!{\color{SecondBlue}\vrule}m{0.15\textwidth}!{\color{SecondBlue}\vrule}m{0.8\textwidth}!{\color{SecondBlue}\vrule}}
   \arrayrulecolor{SecondBlue}\hline \subsubsection*{\color{FirstBlue} #1} &}{\\
-  \arrayrulecolor{SecondBlue}\hline \end{longtabu}}
+  \arrayrulecolor{SecondBlue}\hline \end{longtabu}\addtocounter{table}{-1}} % longtabu increments the table counter though it has no caption
 \newcommand{\specialcell}[2][c]{\begin{tabular}[#1]{@{}l@{}}#2\end{tabular}}
 % declaration of underlying environments
 \newmdenv[
@@ -19,7 +22,8 @@
   backgroundcolor=SecondBlue!20,
   frametitle={},
   shadowsize=5pt,
-  shadow=true
+  shadow=true,
+  suppressfirstparskip=false % otherwise, the content is shifted up and sticks out of the box
 ]{infobox}
 \newmdenv[
   linewidth=0pt,
@@ -41,9 +45,9 @@
 % declaration of information box
 \newenvironment{info}
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}%
-    \color{FirstBlue}\vspace{0.2cm}\begin{tabular}{m{0.1\textwidth}m{0.85\textwidth}}
+    \color{FirstBlue}\begin{tabular}{m{0.1\textwidth}m{0.85\textwidth}}
       \includegraphics[width=1.5cm]{icons/info.png} &}
-  {\\ \end{tabular}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\end{infobox}\end{minipage}\end{center}}
 % declaration of project data box
 \newenvironment{projectdata}
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgray]%
@@ -54,24 +58,24 @@
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgray!30]%
     \color{darktaupe}\begin{tabular}{m{0.22\textwidth}m{0.73\textwidth}}
       \includegraphics[width=1.5cm]{icons/#1} & \vspace{-.3cm}}
-  {\\ \end{tabular}\vspace{-.5cm}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\vspace{-.3cm}\end{infobox}\end{minipage}\end{center}}
 \newenvironment{solutiondata2}[2]
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgray!30]%
     \color{darktaupe}\begin{tabular}{m{0.22\textwidth}m{0.73\textwidth}}
       \includegraphics[width=1.5cm]{icons/#1} \newline \newline \includegraphics[width=1.5cm]{icons/#2} & \vspace{-.3cm}}
-  {\\ \end{tabular}\vspace{-.5cm}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\vspace{-.3cm}\end{infobox}\end{minipage}\end{center}}
 % declaration of warning box
 \newenvironment{warning}
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=venetianred!20]%
-    \color{maroon(html/css)}\vspace{0.2cm}\begin{tabular}{m{0.1\textwidth}m{0.85\textwidth}}
+    \color{maroon(html/css)}\begin{tabular}{m{0.1\textwidth}m{0.85\textwidth}}
       \includegraphics[width=1.5cm]{icons/warn.png} &}
-  {\\ \end{tabular}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\end{infobox}\end{minipage}\end{center}}
 % declaration of standard box
 \newenvironment{standard}
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgoldenrodyellow]%
     \color{goldenbrown}\begin{tabular}{m{0.1\textwidth}m{0.85\textwidth}}
       \includegraphics[width=1.5cm]{icons/standard.png} &}
-  {\\ \end{tabular}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\end{infobox}\end{minipage}\end{center}}
 % declaration of summary box
 \newcommand{\summarycaption}[1]{\caption{\color{FirstBlue} #1}}
 \newenvironment{summary}
@@ -86,30 +90,61 @@
     \addcontentsline{toc}{section}{\textbf{Discussion}}}
   {\end{summarybox}\end{minipage}\end{center}\end{figure}}
 % declaration of example box
+%  arg1 (optional): title
 \newcommand{\examplecaption}[1]{\caption{\color{forestgreen(traditional)} #1}}
-\newenvironment{example}
+\newenvironment{example}[1][Example]
   {\captionsetup{labelfont={color=forestgreen(traditional)}}
-    \begin{figure}[htb!]\begin{center}\begin{minipage}{.95\linewidth}\begin{summarybox}[backgroundcolor=celadon!40,frametitle=Example,
+    \begin{figure}[htb!]\begin{center}\begin{minipage}{.95\linewidth}\begin{summarybox}[backgroundcolor=celadon!40,frametitle={#1},
     frametitlefont=\LARGE\scshape\color{forestgreen(traditional)}\bfseries]\color{forestgreen(traditional)}}
   {\end{summarybox}\end{minipage}\end{center}\end{figure}}
 % declaration of observation box
-\newenvironment{observation}
+%  arg1 (optional): title, e.g. Findings
+\newenvironment{observation}[1][Observations]
   {\captionsetup{labelfont={color=forestgreen(traditional)}}
-    \begin{figure}[htb!]\begin{center}\begin{minipage}{.95\linewidth}\begin{summarybox}[backgroundcolor=celadon!40,frametitle=Observations,
+    \begin{figure}[htb!]\begin{center}\begin{minipage}{.95\linewidth}\begin{summarybox}[backgroundcolor=celadon!40,frametitle={#1},
     frametitlefont=\LARGE\scshape\color{forestgreen(traditional)}\bfseries]\color{forestgreen(traditional)}}
   {\end{summarybox}\end{minipage}\end{center}\end{figure}}
+% declaration of findings box, i.e. like observation but placed exactly where it is written, at the end of an experiment
+\newenvironment{findings}[1][Findings]
+  {\begin{center}\begin{minipage}{.95\linewidth}\begin{summarybox}[backgroundcolor=celadon!40,frametitle={#1},
+    frametitlefont=\LARGE\scshape\color{forestgreen(traditional)}\bfseries]\color{forestgreen(traditional)}}
+  {\end{summarybox}\end{minipage}\end{center}}
 % declaration of tip box
 \newenvironment{tip}
   {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=bluebell]%
     \color{blue(pigment)}\begin{tabular}{m{.1\textwidth}m{.85\textwidth}}
       \includegraphics[width=1.5cm]{icons/tip.png} &}
-  {\\ \end{tabular}\end{infobox}\end{minipage}\end{center}}
+  {\end{tabular}\end{infobox}\end{minipage}\end{center}}
 % declaration of technique box
 \newcommand{\technique}[2]
-  {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgray!30]%
-    \color{darktaupe}\begin{tabular}{m{.05\textwidth}m{.92\textwidth}} & \vspace{-.3cm}
-    \begin{itemize}
+  {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[backgroundcolor=lightgray!30,innerbottommargin=.8\baselineskip]%
+    \color{darktaupe}\begin{itemize}[leftmargin=3cm,labelsep=.3cm,topsep=0pt]
       \item[\textbf{Method}] #1
       \item[\textbf{Description}] #2
-    \end{itemize}
-    \\ \end{tabular}\vspace{-.5cm}\end{infobox}\end{minipage}\end{center}}
+    \end{itemize}\end{infobox}\end{minipage}\end{center}}
+% declaration of colored boxes for long lists of short items, with bullets or numbers
+%  arg1 (optional): number of columns ; arg2: title ; arg3: color of the frame ; arg4: list of \item's
+\newcommand{\colorboxeditems}[4][2]{\coloredlistbox{itemize}{#1}{#2}{#3}{#4}}
+\newcommand{\colorboxednumbers}[4][2]{\coloredlistbox{enumerate}{#1}{#2}{#3}{#4}}
+\newcommand{\coloredlistbox}[5]{%
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\linewidth}
+    \textbf{#3}\par\vspace{.1cm}
+    \begin{tcolorbox}[sharp corners=all,colback=white,colframe=#4,boxrule=.8mm,boxsep=0pt,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm]
+      \ifnum#2>1 \setlength{\multicolsep}{0pt}\begin{multicols}{#2}\fi
+      \raggedright
+      \begin{#1}[leftmargin=*,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=.15cm]#5\end{#1}
+      \ifnum#2>1 \end{multicols}\fi
+    \end{tcolorbox}
+  \end{minipage}\par\addvspace{\medskipamount}}
+% declaration of objectives box, for repeating the ones saved with the savedenv environment at the beginning of a chapter
+%  arg1: (list of) name(s) of saved content
+\newcommand{\objectives}[1]
+  {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[innerbottommargin=.8\baselineskip]%
+    \color{FirstBlue}\textbf{Objectives}\par\vspace{-.3cm}\printsaved{#1}\end{infobox}\end{minipage}\end{center}}
+% declaration of objectives box, for objectives written directly in the chapter as a list of \item's
+\newenvironment{chapterobjectives}
+  {\begin{center}\begin{minipage}{0.95\linewidth}\begin{infobox}[innerbottommargin=.8\baselineskip]%
+    \color{FirstBlue}\textbf{Objectives}\par\vspace{-.3cm}%
+    \begin{enumerate}[label=\Alph* --,align=left,itemsep=.1cm]}
+  {\end{enumerate}\end{infobox}\end{minipage}\end{center}}

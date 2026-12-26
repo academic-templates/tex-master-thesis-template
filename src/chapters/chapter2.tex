@@ -1,0 +1,213 @@
+\begin{chaptercover}{Floating Elements}%
+{\coverepigraph{``A nice quote."}{\textsc{John Doe}}
+{\large \bigletter{T}{his} chapter shows figures, tables, source code and terminals.}}%
+{floating-elements}
+
+
+\objectives{objfloats}
+
+
+\section{Figures} \label{sec:figures}
+A single figure, like \Cref{fig:example-diagram}, takes only one line.
+
+\newfigure{.9\linewidth}{example-diagram}{Single figure}
+
+Multiple pictures can be put side by side. \Cref{fig:example-subfigures} is composed of \Cref{fig:example-sub-a,fig:example-sub-b,fig:example-sub-c}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.31\textwidth}
+  \centering\tikz\fill[FirstBlue] (0,0) circle (1cm);
+  \caption{First picture} \label{fig:example-sub-a}
+\end{subfigure}
+\quad
+\begin{subfigure}{0.31\textwidth}
+  \centering\tikz\fill[SecondBlue] (0,0) rectangle (2cm,2cm);
+  \caption{Second picture} \label{fig:example-sub-b}
+\end{subfigure}
+\quad
+\begin{subfigure}{0.31\textwidth}
+  \centering\tikz\fill[lightgray] (0,0) -- (2cm,0) -- (1cm,2cm) -- cycle;
+  \caption{Third picture} \label{fig:example-sub-c}
+\end{subfigure}
+\caption{Multiple pictures}
+\label{fig:example-subfigures}
+\end{figure}
+
+
+\section{Tables} \label{sec:tables}
+
+\subsection{Predefined Tables} \label{subsec:predefined-tables}
+Some tables are ready to be filled in. They have a predefined header, they can span several pages and they are listed in the \textit{List of Tables}, like \Cref{table:example-tools,table:example-characteristics,table:example-features}.
+
+\begin{tools}[Table of tools]{example-tools}
+First tool & \win{} \linux{} \mac{} -- Open source & Some comments about the first tool. \\
+Second tool & \win{} -- Commercial & Some longer comments about the second tool, in order to show how the text is wrapped inside a cell of the table. \\
+Third tool & \all{} -- Freeware & Some comments about the third tool. \\
+\end{tools}
+
+\begin{characteristics}[Table of characteristics]{example-characteristics}
+\textbf{First} & Description of the first characteristic. \\
+\textbf{Second} & Description of the second characteristic. \\
+\end{characteristics}
+
+\begin{features}[Table of features]{example-features}
+\texttt{feature\_1} & Integer & Description of the first feature & $\mathcal{O}(1)$ \\
+\texttt{feature\_2} & Float & Description of the second feature & $\mathcal{O}(n)$ \\
+\end{features}
+
+\subsection{Custom Tables} \label{subsec:custom-tables}
+Any other table with the same style can be made by giving its columns and its header, like \Cref{table:example-custom}.
+
+\begin{datatable}[Custom table]{example-custom}%
+  {L{4cm}|C{2.5cm}|C{2.5cm}|C{2.5cm}}%
+  {\hf{4cm}{Solution} & \hf{2.5cm}{Free} & \hf{2.5cm}{Portable} & \hf{2.5cm}{Maintained}}
+First solution & \cmark & \cmark & \xmark \\
+Second solution & \xmark & \cmark & \cmark \\
+Third solution & \cmark & \xmark & \cmark \\
+\end{datatable}
+
+Tables with two or three columns can be made without computing the width of the last one, like \Cref{table:example-metrics}. A short caption can be given for the \textit{List of Tables}.
+
+\begin{threecoltab*}[Evaluation metrics, based on the true/false (T/F) positives (P) and negatives (N)][Evaluation metrics]%
+  {example-metrics}{Metric}{Equation}{Description}{2.5cm}{4cm}
+Accuracy & \celleq{\frac{TP + TN}{TP + TN + FP + FN}} & Proportion of correct predictions \\
+Precision & \celleq{\frac{TP}{TP + FP}} & Proportion of actual positives among the predicted ones \\
+Recall & \celleq{\frac{TP}{TP + FN}} & Proportion of the actual positives that are found \\
+\end{threecoltab*}
+
+\begin{twocoltab}[Sources of the contributions]{example-sources}{Contribution}{Source}{4cm}
+First contribution & Based on another work \gcite{article-identifier} \\
+Second contribution & \new \\
+\end{twocoltab}
+
+Results can be compared in a compact table, whose columns are spread evenly, like \Cref{table:example-results}.
+
+\begin{results}[Results of the experiment (\%), mean $\pm$ standard deviation]{example-results}{3.5cm}%
+  {Model,Accuracy,Precision,Recall,F1-Score}
+First model & \meanstd{91.20}{0.41} & \meanstd{90.45}{0.62} & \best{\meanstd{95.10}{0.35}} & \meanstd{92.72}{0.44} \\
+Second model & \best{\meanstd{94.75}{0.38}} & \best{\meanstd{96.02}{0.29}} & \meanstd{93.80}{0.57} & \best{\meanstd{94.90}{0.40}} \\
+Third model & \meanstd{88.64}{1.02} & \meanstd{87.31}{0.95} & \meanstd{90.27}{0.88} & \meanstd{88.77}{0.91} \\
+\end{results}
+
+Pictures can illustrate the rows of a table, like in \Cref{table:example-pictures}.
+
+\begin{picturetab}[Illustrated table]{example-pictures}{Name}{Characteristics}{3cm}{2.5cm}
+\picturerow{example-diagram}{Process}{Description of the process that is shown in the picture on the left. The picture is resized to fit its column.}
+\picturerow{icons/linux}{Linux}{Description of the system that is shown in the picture on the left.}
+\end{picturetab}
+
+The \texttt{controls} table shows which controls are applicable.
+
+\begin{controls}
+First category & First subcategory & \true & & \true \\
+Second category & Second subcategory & & \true & \false \\
+\end{controls}
+
+\subsection{Timelines} \label{subsec:timelines}
+\Cref{timeline:example-timeline} shows related works in chronological order. A row can be made from an entry of the bibliography with \texttt{\textbackslash timelinecite}.
+
+\begin{vtimeline}[Timeline of related works]{example-timeline}
+\timelinecite{manual-identifier}
+\timelinecite{article-identifier}
+\timelinecite{book-identifier}[A nice book, with another title]
+\timelinecite*{article2-identifier}
+\end{vtimeline}
+
+
+\section{Source Code and Terminals} \label{sec:code}
+
+\subsection{Source Code} \label{subsec:source-code}
+\Cref{code:example-python} is highlighted by \link{pygments}, which supports many languages. Lines can be emphasized too.
+
+\begin{code}[language=python,width=.9\linewidth,highlightlines={5-6}]{Source code in Python}{example-python}
+def fibonacci(n):
+    """ Compute the n first numbers of the Fibonacci sequence. """
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(10)))
+\end{code}
+
+\begin{code}[language=yaml,width=.7\linewidth]{Configuration in YAML}{example-yaml}
+example:
+  description: Some description
+  formats:
+    - PDF
+  status: ok
+\end{code}
+
+Short pieces of code do not need any caption.
+
+\begin{snippet}[language=bash,width=.7\linewidth]
+python3 example.py --verbose
+\end{snippet}
+
+Source code can be loaded from a file too, entirely or partly, like \Cref{code:example-file}. In this case, it can span several pages.
+
+\codefile[language=python,firstline=7,lastline=12]{code/example.py}{Function from a file}{example-file}
+
+\subsection{Terminals} \label{subsec:terminals}
+The terminal looks like the default one of Ubuntu. It can show the commands of a normal user or of the superuser, the colors of folders and executable files, log messages and truncated outputs.
+
+\begin{terminal}
+`\NU{ls -l project}`
+total 12
+-rwxrwxr-x 1 user user  512 Jan  1 10:00 `\Executable{analyze.sh}`
+drwxrwxr-x 2 user user 4096 Jan  1 10:00 `\Folder{chapters}`
+-rw-rw-r-- 1 user user 1024 Jan  1 10:00 main.tex
+`\NU{tree project/chapters}`
+`\Folder{project/chapters}`
+├── introduction.tex
+└── conclusion.tex
+`\NU{./analyze.sh -{-}verbose main.tex}`
+`\INFO*` Starting the analysis
+`\DEBUG*` Reading 'main.tex'
+`\WARNING*` Something looks strange
+`\SUCCESS*` Analysis done in `\Timing{1.23s}`
+\end{terminal}
+
+Its width and its title can be changed. Progress bars can be displayed too.
+
+\begin{terminal}[width=.8\linewidth,title={root@host: \textasciitilde}]
+`\SU{apt install texlive-full}`
+Reading package lists... Done
+`\Snipped`
+`\progressbar{300/300 files}{0:00:07}{0:00:00}`
+`\progressbar[40]{120/300 files}{0:00:03}{0:00:04}`
+`\FAILURE` Something went wrong
+\end{terminal}
+
+A script can be loaded from a file, here with a smaller font.
+
+\terminalfile[fontsize=8]{code/example.sh}
+
+\subsection{File Trees} \label{subsec:file-trees}
+A file tree can also be drawn outside of a terminal. An element is shown as a folder when it contains other elements or when its name ends with a slash. Comments can be added on the right.
+
+\dirtree{%
+.1 src.
+.2 chapters.
+.3 introduction.tex.
+.3 chapter1.tex \DTcomment{one file per chapter}.
+.3 conclusion.tex.
+.2 figures/ \DTcomment{images and diagrams}.
+.2 styles.
+.3 fonts.
+.4 LICENCE.txt.
+.3 thesis.sty.
+.2 bibliography.bib.
+.2 main.tex \DTcomment{file to compile}.
+}
+
+
+\begin{summary}
+\textbf{Figures} and \textbf{tables} are numbered per chapter and listed at the beginning of the document.
+
+\textbf{Source code} is highlighted and \textbf{terminals} show commands with their outputs.
+\end{summary}
+
+
+\end{chaptercover}

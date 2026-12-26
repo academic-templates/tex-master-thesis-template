@@ -1,11 +1,27 @@
 % key-value handling
-\def\newhyperlink#1#2#3{\expandafter\gdef\csname my@data@\detokenize{link:#1}\endcsname{\href{#3}{#2}}}
-\def\link#1{%
-  \ifcsname my@data@\detokenize{link:#1}\endcsname
-    \csname my@data@\detokenize{link:#1}\expandafter\endcsname
+%  \newhyperlink{key}{Text}{URL}  defines a link
+%  \link{key}                     displays the text of the link
+%  \linklong{key}                 displays the URL itself
+%  \linknote{key}                 displays the text of the link and puts its URL in a footnote
+\makeatletter
+\def\newhyperlink#1#2#3{%
+  \expandafter\gdef\csname my@data@\detokenize{link:#1}\endcsname{\href{#3}{#2}}%
+  \expandafter\gdef\csname my@data@\detokenize{link2:#1}\endcsname{\url{#3}}%
+}
+\def\my@link#1#2{%
+  \ifcsname my@data@\detokenize{#1:#2}\endcsname
+    \csname my@data@\detokenize{#1:#2}\endcsname
   \else
-    \expandafter\ERROR
+    \GenericError{}{Hyperlink `\detokenize{#2}' undefined}{}{Define it with \string\newhyperlink\space in parts/hyperlinks.tex.}%
   \fi
 }
+\protected\gdef\link#1{\my@link{link}{#1}}
+\protected\gdef\linklong#1{\my@link{link2}{#1}}
+\protected\gdef\linknote#1{\link{#1}\footnote{\scriptsize\linklong{#1}}}
+\global\let\my@link\my@link
+\makeatother
+
+% list of hyperlinks
 \newhyperlink{example}{Example}{https://www.example.com}
-%reference it with \link{example}
+\newhyperlink{latex}{\LaTeX}{https://www.latex-project.org}
+\newhyperlink{pygments}{Pygments}{https://pygments.org}

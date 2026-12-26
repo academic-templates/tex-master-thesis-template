@@ -1,0 +1,16 @@
+% source of example-diagram.pdf ; compile it separately with pdflatex
+\documentclass[tikz,border=2pt]{standalone}
+\usetikzlibrary{positioning}
+\definecolor{FirstBlue}{cmyk}{1.00,0.68,0.00,0.54}
+\definecolor{SecondBlue}{cmyk}{0.70,0.30,0.00,0.00}
+\begin{document}
+\begin{tikzpicture}[node distance=1.2cm,font=\sffamily,
+  block/.style={draw=FirstBlue,thick,rounded corners=5pt,fill=SecondBlue!20,text=FirstBlue,minimum width=2.8cm,minimum height=1.2cm}]
+  \node[block] (a) {Collect};
+  \node[block,right=of a] (b) {Prepare};
+  \node[block,right=of b] (c) {Analyze};
+  \node[block,right=of c,fill=FirstBlue,text=white] (d) {Conclude};
+  \foreach \s/\t in {a/b,b/c,c/d} \draw[->,very thick,SecondBlue] (\s) -- (\t);
+  \draw[->,very thick,dashed,SecondBlue] (c.south) -- ++(0,-.6) -| (b.south);
+\end{tikzpicture}
+\end{document}

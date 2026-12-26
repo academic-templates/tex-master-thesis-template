@@ -1,0 +1,28 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/customicons}[2026/12/26 Custom icons package]
+\RequirePackage{graphicx}
+\RequirePackage{pifont}
+\RequirePackage{xcolor}
+% image settings
+\graphicspath{{figures/},{icons/},{logos/}}
+\DeclareGraphicsExtensions{.pdf,.png,.jpg,.jpeg}
+% generic command for displaying any image of the icons folder inline, e.g. \icon{python}
+\newcommand{\icon}[1]{\includegraphics[height=10pt]{#1}}
+% define some mini-pictures
+\newcommand{\linux}{\icon{linux}}
+\newcommand{\mac}{\icon{mac}}
+\newcommand{\win}{\icon{windows}}
+\newcommand{\all}{\icon{cross-platform}}
+\newcommand{\solar}{\icon{solaris}}
+\newcommand{\script}{\icon{script}}
+\newcommand{\ukey}{\icon{portable}}
+\newcommand{\coin}{\includegraphics[height=8pt]{dollar}}
+% define some graphics, i.e. for use in tables (redefine \tfscale to change their size)
+\providecommand{\tfscale}{.6}
+\newcommand{\true}{\includegraphics[scale=\tfscale]{true.png}}
+\newcommand{\truee}{\includegraphics[scale=\tfscale]{true_.png}}
+\newcommand{\false}{\includegraphics[scale=\tfscale]{false.png}}
+\newcommand*\ok{\ding{51}}
+\newcommand*\nok{\ding{55}}
+\newcommand*\cmark{\textcolor{green!60!black}{\ding{51}}}
+\newcommand*\xmark{\textcolor{red}{\ding{55}}}

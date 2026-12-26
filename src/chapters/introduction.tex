@@ -1,37 +1,73 @@
 \begin{chaptercover}{Introduction}%
 {\coverepigraph{``A nice quote."}{\textsc{John Doe}}
-{\large \hyphenation{wordthatshouldnotbehyphened} \bigletter{S}{ome} text.\newline\\}}%
+{\large \hyphenation{wordthatshouldnotbehyphened} \bigletter{T}{his} chapter introduces the topic and states the objectives of this thesis. \newline \linebreak
+It also explains how the document is structured and how to read it.}}%
 {introduction}
 
 \begin{projectdata}
 \begin{itemize}[labelsep=1cm]
   \item [\textbf{Domain}] Expertise field
+  \item [\textbf{Scope}] Topic of the thesis
   \item [\textbf{Audience}] Related audience roles
   \item [\textbf{Purpose}] Main purpose of the thesis project
 \end{itemize}
 \end{projectdata}
 
 
-\section{Problem Statement}
-Some text.
+\section{Problem Statement} \label{sec:problem-statement}
+Some text with an acronym, displayed in full the first time, i.e. \gls{abc}, then shortened, i.e. \gls{abc}. Some statement supported by references \cite{article-identifier,book-identifier}.
 
 
-\section{Objectives}
-Our objectives are three-fold :
+\section{Objectives} \label{sec:objectives}
+Our objectives are two-fold :
+% savedenv saves a content without displaying it ; then \printsaved displays it, here and at the beginning of the chapters
 \begin{enumerate}[itemsep=0.2cm,topsep=0.1cm]
-  \item Present \textbf{chapter 1}.
+  \item Present the \textbf{text elements}.
+  \begin{savedenv}[objtext]
   \begin{enumerate}[label=\Alph* --,align=left,itemsep=.1cm]
-    \item Sub-ojective 1.
+    \item Show how to format and reference things.
+    \item Show the available boxes.
   \end{enumerate}
+  \end{savedenv}
+  \printsaved{objtext}
+  \item Present the \textbf{floating elements}.
+  \begin{savedenv}[objfloats]
+  \begin{enumerate}[label=\Alph* --,align=left,itemsep=.1cm]
+    \item Show figures, tables and timelines.
+    \item Show source code and terminals.
+  \end{enumerate}
+  \end{savedenv}
+  \printsaved{objfloats}
 \end{enumerate}
 
 
-\section{Content}
+\section{Research Questions} \label{sec:research-questions}
+In parallel of the objectives, we want to contribute answers to the following research questions :
+\begin{researchquestions}
+  \question{rq:first} \textbf{What is the first question ?} Some details.
+  \question{rq:second} \textbf{What is the second question ?} Some details.
+\end{researchquestions}
+
+
+\section{Content} \label{sec:content}
 The remainder of this document is structured as follows :
 \begin{itemize}[itemsep=0.1cm,topsep=0.1cm]
-  \item \hyperref[chapter1]{\bfseries Chapter 1} provides some content.
+  \item \hyperref[text-elements]{\bfseries Chapter 2 -- Text Elements} shows formatting, references and boxes.
+  \item \hyperref[floating-elements]{\bfseries Chapter 3 -- Floating Elements} shows figures, tables, source code and terminals.
   \item \hyperref[conclusion]{\bfseries Conclusion} closes this introduction by presenting a general summary, by parsing the achieved objectives and by providing ways ahead and ideas for future works.
 \end{itemize}
+
+
+\section{Reading Advices} \label{sec:reading-advices}
+This document can be read in whole or in part.
+
+\begin{tip}
+\textbf{Already familiar with the boxes ?} \newline
+If so, you can safely skip \Cref{text-elements}. \newline
+
+\textbf{Do you only want an overview ?} \newline
+Then you can just read the summary at the end of each chapter.
+\end{tip}
 
 
 \end{chaptercover}

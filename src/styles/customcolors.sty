@@ -1,16 +1,23 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{styles/customcolors}[2016/06/25 Custom colors package]
-\RequirePackage{colortbl}
-% define UCL colors
+\ProvidesPackage{styles/customcolors}[2026/12/26 Custom colors package]
+\RequirePackage[table]{xcolor}
+% define the two colors of the theme ; they are used EVERYWHERE (cover page, chapters, boxes, epigraphs, ...),
+%  hence this is the only place to edit for matching the colors of your university
+%  - FirstBlue:  dark color (chapter labels, text of the boxes, epigraphs)
+%  - SecondBlue: light color (banners, background of the boxes)
 \definecolor{FirstBlue}{cmyk}{1.00,0.68,0.00,0.54}
 \definecolor{SecondBlue}{cmyk}{0.70,0.30,0.00,0.00}
 % define other required colors
 %  source: http://latexcolor.com
+\definecolor{almond}{rgb}{0.94, 0.87, 0.8}
+\definecolor{ashgrey}{rgb}{0.7, 0.75, 0.71}
 \definecolor{darkorange}{rgb}{1.0, 0.55, 0.0}
 \definecolor{goldenpoppy}{rgb}{0.99, 0.76, 0.0}
 \definecolor{darkolivegreen}{rgb}{0.33, 0.42, 0.18}
 \definecolor{darkcandyapplered}{rgb}{0.64, 0.0, 0.0}
+\definecolor{lemonchiffon}{rgb}{1.0, 0.98, 0.8}
 \definecolor{lightgray}{rgb}{0.83, 0.83, 0.83}
+\definecolor{midgray}{rgb}{0.63, 0.63, 0.63}
 \definecolor{darktaupe}{rgb}{0.28, 0.24, 0.2}
 \definecolor{venetianred}{rgb}{0.78, 0.03, 0.08}
 \definecolor{maroon(html/css)}{rgb}{0.5, 0.0, 0.0}
@@ -22,3 +29,5 @@
 \definecolor{blue(pigment)}{rgb}{0.2, 0.2, 0.6}
 \definecolor{bleudefrance}{rgb}{0.19, 0.55, 0.91}
 \definecolor{forestgreen(web)}{rgb}{0.13, 0.55, 0.13}
+\definecolor{royalblue}{HTML}{295183}
+\definecolor{cerulean}{HTML}{00A2E3}

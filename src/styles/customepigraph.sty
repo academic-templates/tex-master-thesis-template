@@ -3,9 +3,7 @@
 \ProvidesPackage{styles/customepigraph}[2016/06/25 Customized epigraph package]
 \RequirePackage{epigraph}
 \RequirePackage{etoolbox}
-% define UCL colors
-\definecolor{FirstBlue}{cmyk}{1.00,0.68,0.00,0.54}
-\definecolor{SecondBlue}{cmyk}{0.70,0.30,0.00,0.00}
+\RequirePackage{styles/customcolors}
 % \itshape compatibility with etoolbox
 \makeatletter
 \patchcmd{\epigraph}{\@epitext{#1}}{\itshape\@epitext{#1}}{}{}

@@ -2,6 +2,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{styles/customtable}[2016/06/25 Custom Table elements package]
 \RequirePackage{array}
+\RequirePackage{needspace}
 \RequirePackage{booktabs}
 \RequirePackage{longtable}
 \RequirePackage{multirow}
@@ -13,15 +14,10 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
 \newcolumntype{R}[1]{>{\raggedleft\arraybackslash}m{#1}}
 \newcolumntype{V}[2]{>{\adjustbox{angle=#1,lap=\width-(#2)}\bgroup}l<{\egroup}}
-\newcommand*\rot{\multicolumn{1}{V{90}{-0.1em}}}
+\newcommand*\rot{\rotatebox{90}}
 \newcommand{\hf}[2]{\multicolumn{1}{>{\centering\arraybackslash}m{#1}}{\textbf{#2}}}
 \newcommand{\multiline}[1]{\multicolumn{1}{@{}m{6cm}@{}}{#1}}
 \setlength\extrarowheight{0pt}
-% define some graphics for use in tables
-\newcommand{\true}{\includegraphics[scale=\tfscale]{true.png}}
-\newcommand{\truee}{\includegraphics[scale=\tfscale]{true_.png}}
-\newcommand{\false}{\includegraphics[scale=\tfscale]{false.png}}
-\newcommand*\ok{\ding{51}}
 % dash lines for tabular
 \newcommand{\dotrule}[1]{\parbox[t]{#1}{\dotfill}}
 \newcommand{\dotline}{\dotrule{\linewidth}}
@@ -36,13 +32,117 @@
     \rowcolor{gray!50}
     \hf{4.6cm}{Category} & \hf{8.6cm}{Subcategory} & \hf{.7cm}{App} & \hf{.7cm}{Sys} & \hf{.7cm}{Net} \\
 }{\end{tabular}\end{center}\endgroup}
-% define a dedicated environment for another specific type of table
-\newenvironment{tools}{
+% height of the rows of the tables below, as a factor
+\newcommand{\datatablestretch}{1.5}
+% generic environment for a table with a styled header, alternating rows and a caption ; it can span several pages
+%  arg1 (optional): caption ; it can be followed by a short one for the list of tables: [caption][short caption]
+%  arg2: label ; reference it with \Cref{table:[label]}
+%  arg3: columns, e.g. L{4cm}|C{2cm}|L{9cm} (L, C and R are for left, center and right ; the total should be < 17cm)
+%  arg4: header, e.g. \hf{4cm}{Name} & \hf{2cm}{Type} & \hf{9cm}{Description}
+\NewDocumentEnvironment{datatable}{O{} O{#1} m m +m}{
+  \Needspace{4.5cm} % avoid splitting small tables
   \begingroup
+  \def\datatablecaption{#1}
+  \def\datatableshortcaption{#2}
+  \def\datatablelabel{table:#3}
+  \arrayrulecolor{white}
+  \setlength{\arrayrulewidth}{2pt}
+  \renewcommand*{\arraystretch}{\datatablestretch}
+  \rowcolors{2}{gray!20}{white}
+  \begin{longtable}[c]{#4}
+  \rowcolor{gray!50}
+  #5 \\
+  \endhead
+}{\arrayrulecolor{gray!50}\addlinespace[.2cm]\toprule\rowcolor{white}
+\caption[\datatableshortcaption]{\datatablecaption}\label{\datatablelabel}
+\end{longtable}\endgroup}
+% define dedicated environments for specific types of tables, based on the generic one
+%  arg1 (optional): caption
+%  arg2: label
+\newenvironment{characteristics}[2][]
+  {\begin{datatable}[#1]{#2}{L{3cm}|L{13.5cm}}{\hf{3cm}{Name} & \hf{13.5cm}{Description}}}
+  {\end{datatable}}
+\newenvironment{features}[2][]
+  {\begin{datatable}[#1]{#2}{L{4cm}|C{2cm}|L{8.5cm}|C{1.3cm}}%
+    {\hf{4cm}{Feature} & \hf{2cm}{Type} & \hf{8.5cm}{Description} & \hf{1.3cm}{Cost}}}
+  {\end{datatable}}
+\newenvironment{tools}[2][]
+  {\begin{datatable}[#1]{#2}{L{2.6cm}|L{4.6cm}|L{9cm}}%
+    {\hf{2.6cm}{Name} & \hf{4.6cm}{Characteristics} & \hf{9cm}{Comments}}}
+  {\end{datatable}}
+% equation in a cell, displayed in full size with some space above and below
+\newcommand{\celleq}[1]{$\displaystyle\rule[-1.15em]{0pt}{2.9em}#1$}
+% define tables with two or three columns that take the full width, the last column being as wide as possible
+%  arg1 (optional): caption, possibly followed by a short one ; arg2: label ; then the headers and the widths, e.g.
+%   \begin{twocoltab}[Caption]{label}{Name}{Description}{3cm}
+%   \begin{threecoltab}[Caption]{label}{Name}{Equation}{Description}{3cm}{5cm}
+%  the starred version threecoltab* centers the second column
+\newlength{\lastcolwidth}
+\NewDocumentEnvironment{twocoltab}{O{} O{#1} m m m m}
+  {\setlength{\lastcolwidth}{\dimexpr\linewidth-4\tabcolsep-2pt-#6\relax}%
+   \begin{datatable}[#1][#2]{#3}{L{#6}|L{\lastcolwidth}}{\hf{#6}{#4} & \hf{\lastcolwidth}{#5}}}
+  {\end{datatable}}
+\NewDocumentEnvironment{threecoltab}{O{} O{#1} m m m m m m}
+  {\setlength{\lastcolwidth}{\dimexpr\linewidth-6\tabcolsep-4pt-#7-#8\relax}%
+   \begin{datatable}[#1][#2]{#3}{L{#7}|L{#8}|L{\lastcolwidth}}{\hf{#7}{#4} & \hf{#8}{#5} & \hf{\lastcolwidth}{#6}}}
+  {\end{datatable}}
+\NewDocumentEnvironment{threecoltab*}{O{} O{#1} m m m m m m}
+  {\setlength{\lastcolwidth}{\dimexpr\linewidth-6\tabcolsep-4pt-#7-#8\relax}%
+   \begin{datatable}[#1][#2]{#3}{L{#7}|C{#8}|L{\lastcolwidth}}{\hf{#7}{#4} & \hf{#8}{#5} & \hf{\lastcolwidth}{#6}}}
+  {\end{datatable}}
+% define a compact table for results, with columns of the same width that take the full width
+%  arg1 (optional): caption, possibly followed by a short one ; arg2: label ; arg3: width of the first column
+%  arg4: comma-separated headers, e.g. \begin{results}[Caption]{label}{3cm}{Model,Accuracy,Precision,Recall}
+\ExplSyntaxOn
+\clist_new:N \l__results_headers_clist
+\tl_new:N \l__results_first_tl
+\tl_new:N \l__results_header_tl
+\NewDocumentEnvironment{results}{O{} O{#1} m m m}
+  {
+    \renewcommand{\datatablestretch}{1.2}
+    \clist_set:Nn \l__results_headers_clist {#5}
+    \clist_pop:NN \l__results_headers_clist \l__results_first_tl
+    \setlength{\lastcolwidth}
+      { \dimexpr ( \linewidth - #4 - 2\tabcolsep ) / \clist_count:N \l__results_headers_clist - 2\tabcolsep - 2pt \relax }
+    \tl_set:Ne \l__results_header_tl { \exp_not:n { \hf{#4} } { \exp_not:V \l__results_first_tl } }
+    \clist_map_inline:Nn \l__results_headers_clist
+      { \tl_put_right:Nn \l__results_header_tl { & \hf{\lastcolwidth}{##1} } }
+    \use:e
+      {
+        \exp_not:n { \begin{datatable}[{#1}][{#2}]{#3} }
+          { L{#4} *{ \clist_count:N \l__results_headers_clist }{ |C{ \the\lastcolwidth } } }
+          { \exp_not:V \l__results_header_tl }
+      }
+  }
+  { \end{datatable} }
+\ExplSyntaxOff
+% value with its standard deviation, e.g. \meanstd{97.83}{0.47}, and best value of a column
+\newcommand{\meanstd}[2]{#1{\tiny\,$\pm$\,#2}}
+\newcommand{\best}[1]{\textbf{#1}}
+% define a table with a picture on the left of each row
+%  arg1 (optional): caption, possibly followed by a short one ; arg2: label ; arg3 & arg4: headers
+%  arg5: width of the pictures ; arg6: width of the names
+%  each row is made with \picturerow{filename}{Name}{Description}
+\NewDocumentEnvironment{picturetab}{O{} O{#1} m m m m m}
+  {\setlength{\lastcolwidth}{\dimexpr\linewidth-6\tabcolsep-4pt-#6-#7\relax}%
+   \begin{datatable}[#1][#2]{#3}{C{#6}|C{#7}|L{\lastcolwidth}}%
+     {\multicolumn{1}{C{#6}}{\cellcolor{white}} & \hf{#7}{#4} & \hf{\lastcolwidth}{#5}}}
+  {\end{datatable}}
+\newcommand{\picturerow}[3]{%
+  \cellcolor{white}\adjustbox{max width=\linewidth,max height=2.5cm,margin=0pt 3pt}{\includegraphics{#1}} & \textbf{#2} & #3 \\}
+% define an environment for vertical timelines ; each row holds a date, an event and an author
+%  arg1 (optional): caption
+%  arg2: label ; reference it with \Cref{timeline:[label]}
+\def\timelinecolor{SecondBlue}
+\newcommand{\timelinerule}{\color{\timelinecolor}\makebox[0pt]{\textbullet}\hskip-0.5pt\vrule width 1pt\hspace{\labelsep}}
+\newenvironment{vtimeline}[2][]{
+  \begingroup
+  \def\timelinecaption{#1}
+  \def\timelinelabel{timeline:#2}
   \renewcommand*{\arraystretch}{1.3}
-  \begin{center}
-  \rowcolors{2}{gray!25}{white} % sum: 15.3cm
-  \begin{tabular}{L{6cm}L{9cm}}
-    \rowcolor{gray!50}
-    \hf{6cm}{Technique} & \hf{9cm}{Tools} \\
-}{\end{tabular}\end{center}\endgroup}
+  \arrayrulecolor{\timelinecolor}
+  \begin{longtable}{@{\,}r <{\hskip 2pt} !{\timelinerule} >{\raggedright\arraybackslash}L{11.6cm}R{4cm}}
+  \toprule\addlinespace[.2cm]
+}{\addlinespace[.2cm]\toprule
+\caption{\timelinecaption}\label{\timelinelabel}
+\end{longtable}\endgroup}
